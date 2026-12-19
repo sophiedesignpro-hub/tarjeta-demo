@@ -1,0 +1,224 @@
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --morado: #3b2a63;
+  --morado-suave: #6e5d8c;
+  --tinta: #1a1a1a;
+  --boton: #f8f8f8;
+  --fondo-color: #ddd5ea;
+
+  /* alto y ancho de referencia (se ajustan en escritorio) */
+  --H: 100dvh;
+  --W: min(100vw, 440px);
+
+  /* alto real del dibujo de fondo (1080x2340): todo se posiciona sobre esto */
+  --img-h: max(var(--H), calc(var(--W) * 2.1667));
+
+  /* medidas de los botones */
+  --h: clamp(68px, calc(var(--img-h) * 0.1), 86px);
+  --gap: 10px;
+}
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--morado);
+  background: var(--fondo-color);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* En pantallas grandes: el mismo fondo, difuminado, a los lados */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -40px;
+  background: url("fondo.webp") center / cover no-repeat;
+  filter: blur(28px);
+  opacity: 0.85;
+  z-index: -1;
+}
+
+/* ---------- Tarjeta ---------- */
+.tarjeta {
+  position: relative;
+  width: var(--W);
+  height: var(--img-h);
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--fondo-color) url("fondo.webp") center top / cover no-repeat;
+}
+
+/* ---------- Encabezado ---------- */
+.encabezado {
+  position: absolute;
+  top: calc(var(--img-h) * 0.285);
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 0 24px;
+}
+
+.encabezado h1 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(26px, calc(var(--W) * 0.088), 38px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--morado);
+}
+
+.encabezado p {
+  margin: 6px 0 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--morado-suave);
+}
+
+/* ---------- Pila de botones ---------- */
+.zona-botones {
+  position: absolute;
+  top: calc(var(--img-h) * 0.425);
+  left: 24px;
+  right: 24px;
+}
+
+.pila {
+  position: relative;
+  height: calc(var(--h) + 36px);               /* cerrada: se asoman 3 tarjetas */
+  transition: height 0.6s cubic-bezier(0.2, 0.85, 0.25, 1);
+  cursor: pointer;
+}
+
+.pila.abierta {
+  height: calc(var(--h) * 4 + var(--gap) * 3);
+  cursor: default;
+}
+
+.boton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--h);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px 0 16px;
+
+  background: var(--boton);
+  border: 2.5px solid var(--tinta);
+  border-radius: 22px;
+  box-shadow: 0 8px 20px rgba(70, 40, 100, 0.18);
+
+  color: var(--morado);
+  text-decoration: none;
+
+  z-index: calc(10 - var(--i));
+  /* cerrada: apiladas y chuecas */
+  transform: translateY(calc(var(--i) * 12px)) rotate(var(--rc));
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.12),
+    box-shadow 0.3s ease;
+  transition-delay: calc(var(--i) * 60ms);
+}
+
+/* abierta: en lista, con una inclinación mínima */
+.pila.abierta .boton {
+  transform: translateY(calc(var(--i) * (var(--h) + var(--gap)))) rotate(var(--ro));
+}
+
+.pila.abierta .boton:active {
+  transform: translateY(calc(var(--i) * (var(--h) + var(--gap)))) rotate(0deg) scale(0.97);
+  transition-delay: 0s;
+  transition-duration: 0.15s;
+}
+
+/* Cerrada: solo la tarjeta de arriba muestra su contenido */
+.boton > * { transition: opacity 0.35s ease 0.1s; }
+.pila:not(.abierta) .boton:not(:first-child) > * { opacity: 0; transition-delay: 0s; }
+
+.boton img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+}
+
+.pila.abierta .boton:active img { transform: rotate(-8deg) scale(1.08); }
+
+.texto { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+
+.texto strong {
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.texto small {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--morado-suave);
+  margin-top: 2px;
+}
+
+.flecha {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--tinta);
+  background: #fff;
+}
+
+/* ---------- Pista ("Toca para abrir") ---------- */
+.pista {
+  display: block;
+  margin: 16px auto 0;
+  padding: 8px 18px;
+  font: 800 14px "Nunito", system-ui, sans-serif;
+  color: var(--morado);
+  background: rgba(248, 248, 248, 0.8);
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  cursor: pointer;
+  animation: latido 2.2s ease-in-out infinite;
+}
+
+.pista.sin-animar { animation: none; }
+
+@keyframes latido {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+/* ---------- Escritorio: tarjeta como "celular" centrado ---------- */
+@media (min-width: 600px) {
+  :root {
+    --H: min(calc(100dvh - 40px), 940px);
+    /* en escritorio la tarjeta conserva la proporción del dibujo y cabe en pantalla */
+    --W: min(440px, calc(var(--H) * 0.4615));
+  }
+
+  body { padding: 20px 0; }
+
+  .tarjeta {
+    border-radius: 32px;
+    box-shadow: 0 24px 60px rgba(59, 42, 99, 0.3);
+  }
+}
+
+/* ---------- Menos movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pila, .boton, .boton img { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  .pista { animation: none; }
+}
